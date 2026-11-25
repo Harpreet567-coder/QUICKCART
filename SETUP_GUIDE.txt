@@ -1,0 +1,38 @@
+QUICKKART FRESH SETUP - WINDOWS
+
+1. Extract this ZIP to:
+   C:\Users\YOUR_WINDOWS_USERNAME\OneDrive\Desktop\QuickKart_Setup
+
+2. Copy your existing MySQL Connector/J JAR from your old project:
+   Old project\lib\mysql-connector-j.jar
+   into this new folder:
+   QuickKart_Setup\lib\mysql-connector-j.jar
+
+   If the old JAR still has a versioned name, copy that JAR and rename
+   the copy to exactly: mysql-connector-j.jar
+
+3. Open MySQL Workbench and connect to your local MySQL server.
+   Open QuickKart_Setup\database\quickkart.sql and execute the whole script.
+   This creates the quickkart database and its sample tables/data.
+
+4. Open PowerShell in the QuickKart_Setup folder. Set the password in
+   THIS PowerShell window (do not share it with anyone):
+      $secure = Read-Host "Enter MySQL root password" -AsSecureString
+      $env:QUICKKART_DB_PASSWORD = [System.Net.NetworkCredential]::new("", $secure).Password
+
+   If your MySQL username is not root:
+      $env:QUICKKART_DB_USER = "your_mysql_username"
+
+5. Confirm the connector exists:
+      Test-Path .\lib\mysql-connector-j.jar
+   It must return True.
+
+6. Run:
+      .\run.bat
+
+IMPORTANT:
+- Keep this same PowerShell window open while running run.bat.
+- Do not put your actual password into screenshots or messages.
+- If you do not know your MySQL password, do not guess repeatedly. Tell us
+  whether MySQL Workbench connects successfully and whether it asks for a password.
+- Do not delete your old project folder.
