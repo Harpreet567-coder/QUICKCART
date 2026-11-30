@@ -1,6 +1,6 @@
 
 package quickkart.ui;
-
+//h
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
@@ -269,7 +269,7 @@ public class InventoryPanel extends JPanel {
             );
 
         } catch (Exception e) {
-
+ 
             JOptionPane.showMessageDialog(
                 this,
                 e.getMessage(),

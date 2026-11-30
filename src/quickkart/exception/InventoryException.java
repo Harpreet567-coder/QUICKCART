@@ -1,4 +1,10 @@
+
 package quickkart.exception;
+
 public class InventoryException extends Exception {
-    public InventoryException(String message){ super(message); }
+
+    // Constructor to pass the error message to the parent Exception class
+    public InventoryException(String message) {
+        super(message);
+    }
 }

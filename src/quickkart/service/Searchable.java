@@ -1,2 +1,7 @@
 package quickkart.service;
-public interface Searchable<T> { T searchById(int id); }
+
+public interface Searchable<T> {
+
+    T searchById(int id);
+
+}

@@ -1,4 +1,10 @@
+
 package quickkart.exception;
+
 public class OrderException extends Exception {
-    public OrderException(String message){ super(message); }
+
+    // Constructor to pass the error message to the parent Exception class
+    public OrderException(String message) {
+        super(message);
+    }
 }

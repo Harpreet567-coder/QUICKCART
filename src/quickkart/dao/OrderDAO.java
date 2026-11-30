@@ -12,18 +12,22 @@ public class OrderDAO {
     public List<GroceryOrder> findAll() throws SQLException {
         List<GroceryOrder> list = new ArrayList<GroceryOrder>();
 
-        String sql = "SELECT order_id,customer_id,status FROM grocery_orders ORDER BY order_id DESC";
+        String sql = "SELECT order_id, customer_id, status "
+                   + "FROM grocery_orders ORDER BY order_id DESC";
 
-        try (Connection c = DatabaseConnection.getConnection();
-             PreparedStatement p = c.prepareStatement(sql);
-             ResultSet r = p.executeQuery()) {
-
+        try (
+            Connection c = DatabaseConnection.getConnection();
+            PreparedStatement p = c.prepareStatement(sql);
+            ResultSet r = p.executeQuery()
+        ) {
             while (r.next()) {
-                list.add(new GroceryOrder(
-                    r.getInt(1),
-                    r.getInt(2),
-                    r.getString(3)
-                ));
+                list.add(
+                    new GroceryOrder(
+                        r.getInt(1),
+                        r.getInt(2),
+                        r.getString(3)
+                    )
+                );
             }
         }
 
@@ -35,20 +39,22 @@ public class OrderDAO {
             throws SQLException {
 
         String stockSql =
-            "SELECT ib.aisle_no, ib.bin_no, ib.quantity, p.price " +
-            "FROM inventory_bins ib JOIN products p " +
-            "ON p.product_id=ib.product_id " +
-            "WHERE ib.product_id=? FOR UPDATE";
+            "SELECT ib.aisle_no, ib.bin_no, ib.quantity, p.price "
+            + "FROM inventory_bins ib JOIN products p "
+            + "ON p.product_id = ib.product_id "
+            + "WHERE ib.product_id = ? FOR UPDATE";
 
         String orderSql =
-            "INSERT INTO grocery_orders(customer_id,status) VALUES(?,'PLACED')";
+            "INSERT INTO grocery_orders(customer_id, status) "
+            + "VALUES(?,'PLACED')";
 
         String itemSql =
-            "INSERT INTO order_items(order_id,product_id,quantity,unit_price) VALUES(?,?,?,?)";
+            "INSERT INTO order_items(order_id, product_id, quantity, unit_price) "
+            + "VALUES(?,?,?,?)";
 
         String updateSql =
-            "UPDATE inventory_bins SET quantity=quantity-? " +
-            "WHERE aisle_no=? AND bin_no=? AND quantity>=?";
+            "UPDATE inventory_bins SET quantity = quantity - ? "
+            + "WHERE aisle_no = ? AND bin_no = ? AND quantity >= ?";
 
         try (Connection c = DatabaseConnection.getConnection()) {
 
@@ -76,7 +82,9 @@ public class OrderDAO {
                 }
 
                 if (quantity <= 0) {
-                    throw new SQLException("Quantity must be greater than zero.");
+                    throw new SQLException(
+                        "Quantity must be greater than zero."
+                    );
                 }
 
                 if (available < quantity) {
@@ -95,7 +103,9 @@ public class OrderDAO {
 
                     try (ResultSet keys = p.getGeneratedKeys()) {
                         if (!keys.next()) {
-                            throw new SQLException("Order ID could not be generated.");
+                            throw new SQLException(
+                                "Order ID could not be generated."
+                            );
                         }
 
                         orderId = keys.getInt(1);
@@ -107,6 +117,7 @@ public class OrderDAO {
                     p.setInt(2, productId);
                     p.setInt(3, quantity);
                     p.setDouble(4, price);
+
                     p.executeUpdate();
                 }
 
@@ -140,10 +151,12 @@ public class OrderDAO {
     public void updateStatus(int orderId, String status)
             throws SQLException {
 
-        try (Connection c = DatabaseConnection.getConnection();
-             PreparedStatement p = c.prepareStatement(
-                 "UPDATE grocery_orders SET status=? WHERE order_id=?")) {
-
+        try (
+            Connection c = DatabaseConnection.getConnection();
+            PreparedStatement p = c.prepareStatement(
+                "UPDATE grocery_orders SET status = ? WHERE order_id = ?"
+            )
+        ) {
             p.setString(1, status);
             p.setInt(2, orderId);
 
@@ -157,16 +170,17 @@ public class OrderDAO {
     public void cancelOrder(int orderId) throws SQLException {
 
         String checkSql =
-            "SELECT status FROM grocery_orders WHERE order_id=? FOR UPDATE";
+            "SELECT status FROM grocery_orders WHERE order_id = ? FOR UPDATE";
 
         String itemSql =
-            "SELECT product_id, quantity FROM order_items WHERE order_id=?";
+            "SELECT product_id, quantity FROM order_items WHERE order_id = ?";
 
         String stockSql =
-            "UPDATE inventory_bins SET quantity=quantity+? WHERE product_id=?";
+            "UPDATE inventory_bins SET quantity = quantity + ? "
+            + "WHERE product_id = ?";
 
         String cancelSql =
-            "UPDATE grocery_orders SET status='CANCELLED' WHERE order_id=?";
+            "UPDATE grocery_orders SET status = 'CANCELLED' WHERE order_id = ?";
 
         try (Connection c = DatabaseConnection.getConnection()) {
 
@@ -176,11 +190,9 @@ public class OrderDAO {
 
                 // Check whether order exists and is placed
                 try (PreparedStatement p = c.prepareStatement(checkSql)) {
-
                     p.setInt(1, orderId);
 
                     try (ResultSet r = p.executeQuery()) {
-
                         if (!r.next()) {
                             throw new SQLException("Order not found.");
                         }
@@ -195,15 +207,12 @@ public class OrderDAO {
 
                 // Restore inventory quantity
                 try (PreparedStatement p = c.prepareStatement(itemSql)) {
-
                     p.setInt(1, orderId);
 
                     try (ResultSet r = p.executeQuery()) {
-
                         boolean found = false;
 
                         while (r.next()) {
-
                             found = true;
 
                             try (PreparedStatement stock =
@@ -228,7 +237,6 @@ public class OrderDAO {
 
                 // Change order status to CANCELLED
                 try (PreparedStatement p = c.prepareStatement(cancelSql)) {
-
                     p.setInt(1, orderId);
                     p.executeUpdate();
                 }
@@ -236,12 +244,10 @@ public class OrderDAO {
                 c.commit();
 
             } catch (SQLException ex) {
-
                 c.rollback();
                 throw ex;
 
             } finally {
-
                 c.setAutoCommit(true);
             }
         }
