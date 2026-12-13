@@ -5,17 +5,23 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.io.File;
 import java.util.List;
 
 import quickkart.dao.ProductDAO;
 import quickkart.dao.OrderDAO;
 import quickkart.service.OrderService;
+import quickkart.service.OrderWorkflowService;
+import quickkart.service.ReportService;
+import quickkart.util.CsvExporter;
 import quickkart.model.GroceryOrder;
 import quickkart.model.Product;
 
 public class OrderPanel extends JPanel {
 
     private final OrderService service = new OrderService();
+    private final OrderWorkflowService workflow = new OrderWorkflowService(3);
+    private final JLabel workflowLog = UITheme.muted("Workflow: idle");
 
     private final JComboBox<Product> productBox =
             new JComboBox<Product>();
@@ -104,7 +110,17 @@ public class OrderPanel extends JPanel {
 
         JButton refresh = UITheme.button("Refresh", false);
 
-        listHead.add(refresh, BorderLayout.EAST);
+        JButton reportButton = UITheme.button("Report", false);
+        JButton exportButton = UITheme.button("Export CSV", false);
+
+        JPanel headButtons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
+        headButtons.setOpaque(false);
+        headButtons.add(reportButton);
+        headButtons.add(exportButton);
+        headButtons.add(refresh);
+
+        listHead.add(workflowLog, BorderLayout.CENTER);
+        listHead.add(headButtons, BorderLayout.EAST);
 
         list.add(listHead, BorderLayout.NORTH);
 
@@ -130,6 +146,9 @@ public class OrderPanel extends JPanel {
         update.add(updateButton);
         update.add(cancelButton);
 
+        JButton autoButton = UITheme.button("Auto-process", false);
+        update.add(autoButton);
+
         list.add(update, BorderLayout.SOUTH);
 
         content.add(list, BorderLayout.CENTER);
@@ -144,6 +163,12 @@ public class OrderPanel extends JPanel {
         updateButton.addActionListener(e -> updateStatus());
 
         cancelButton.addActionListener(e -> cancelOrder());
+
+        autoButton.addActionListener(e -> autoProcess());
+
+        reportButton.addActionListener(e -> showReport());
+
+        exportButton.addActionListener(e -> exportCsv());
 
         loadProducts();
         loadOrders();
@@ -306,6 +331,75 @@ public class OrderPanel extends JPanel {
         } catch (Exception ex) {
 
             showError(ex.getMessage());
+        }
+    }
+
+    // Runs the selected order through picker -> packing -> delivery on a background thread
+    private void autoProcess() {
+
+        try {
+
+            int id = Integer.parseInt(statusOrderId.getText().trim());
+
+            workflow.submit(id, msg -> SwingUtilities.invokeLater(() -> {
+                workflowLog.setText("Workflow: " + msg);
+                loadOrders();
+            }));
+
+            workflowLog.setText("Workflow: order QK-" + id + " submitted...");
+
+        } catch (NumberFormatException ex) {
+
+            showError("Enter a valid order ID.");
+
+        } catch (Exception ex) {
+
+            showError(ex.getMessage());
+        }
+    }
+
+    // Summary report built with Java streams
+    private void showReport() {
+
+        JTextArea area = new JTextArea(new ReportService().createReport());
+        area.setEditable(false);
+        area.setFont(new Font("Monospaced", Font.PLAIN, 13));
+
+        JOptionPane.showMessageDialog(
+            this,
+            new JScrollPane(area),
+            "QuickKart Report",
+            JOptionPane.INFORMATION_MESSAGE
+        );
+    }
+
+    // Exports all orders to a CSV file
+    private void exportCsv() {
+
+        JFileChooser chooser = new JFileChooser();
+        chooser.setSelectedFile(new File("orders.csv"));
+
+        if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+
+        try {
+
+            CsvExporter.exportOrders(
+                service.allOrders(),
+                chooser.getSelectedFile()
+            );
+
+            JOptionPane.showMessageDialog(
+                this,
+                "Orders exported to:\n" + chooser.getSelectedFile().getAbsolutePath(),
+                "Export complete",
+                JOptionPane.INFORMATION_MESSAGE
+            );
+
+        } catch (Exception ex) {
+
+            showError("Export failed: " + ex.getMessage());
         }
     }
 

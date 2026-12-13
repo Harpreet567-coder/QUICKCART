@@ -166,6 +166,24 @@ public class OrderDAO {
         }
     }
 
+    // Atomic compare-and-set: change status only if it is still `from`
+    public boolean updateStatusIfCurrent(int orderId, String from, String to)
+            throws SQLException {
+
+        try (
+            Connection c = DatabaseConnection.getConnection();
+            PreparedStatement p = c.prepareStatement(
+                "UPDATE grocery_orders SET status = ? WHERE order_id = ? AND status = ?"
+            )
+        ) {
+            p.setString(1, to);
+            p.setInt(2, orderId);
+            p.setString(3, from);
+
+            return p.executeUpdate() == 1;
+        }
+    }
+
     // Cancel order and restore stock
     public void cancelOrder(int orderId) throws SQLException {
 

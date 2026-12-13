@@ -22,4 +22,4 @@ Placing an order locks the selected product's inventory row, checks available st
 Encapsulation, inheritance, abstraction, polymorphism, interfaces, arrays, collections, comparators, exception handling, threads, synchronization and JDBC/SQL.
 
 ## Current scope and future work
-The current UI places one product line per order. The picker/delivery queue classes and substitution service are included as course-concept modules but are not yet persisted or automatically executed as part of order processing. Future work can add multi-item carts, staff availability/assignment tables, substitution approval, customer management and printable reports.
+Orders can be processed automatically by a background workflow that assigns pickers and delivery partners from shared queues. A stream-based report and CSV export are available. The UI places one product line per order. Future work can add multi-item carts, staff availability tables in the database, substitution approval, customer management and printable reports.

@@ -19,4 +19,13 @@
 | Thread lifecycle, daemon threads, priorities | Thread exercise extension point |
 | Race conditions, critical sections, synchronized methods/blocks, intrinsic locks, atomicity/visibility | synchronized inventory methods and synchronized DAO update/assignment |
 
-No concepts outside the visible supplied course plan are intentionally used as Java language features.
+## Additional Java features used (for the project rubric)
+
+| Feature | Where |
+|---|---|
+| Lambda expressions | UI listeners, `ReportService`, `OrderWorkflowService` thread factory |
+| Streams (`filter`, `sorted`, `groupingBy`, `mapToInt`) | `ReportService` |
+| Method references | `GroceryOrder::getStatus`, `InventoryBin::getQuantity`, `TreeMap::new` |
+| ExecutorService / thread pool | `OrderWorkflowService` |
+| File handling (BufferedWriter, try-with-resources) | `CsvExporter` |
+| JDBC transactions (commit / rollback) | `OrderDAO.createOrder`, `OrderDAO.cancelOrder` |

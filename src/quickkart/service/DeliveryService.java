@@ -8,7 +8,7 @@ import java.util.*;
 
 public class DeliveryService implements Assignable<DeliveryTask> {
 
-    private PriorityQueue<DeliveryPartner> partnerQueue =
+    private final PriorityQueue<DeliveryPartner> partnerQueue =
             new PriorityQueue<DeliveryPartner>(new Comparator<DeliveryPartner>() {
 
                 @Override
@@ -18,7 +18,7 @@ public class DeliveryService implements Assignable<DeliveryTask> {
 
             });
 
-    public void loadPartners() throws SQLException {
+    public synchronized void loadPartners() throws SQLException {
         partnerQueue.clear();
 
         for (DeliveryPartner p : new EmployeeDAO().findPartners()) {
@@ -28,20 +28,40 @@ public class DeliveryService implements Assignable<DeliveryTask> {
         }
     }
 
+    /** Adds a partner directly (used by tests). */
+    public synchronized void addPartner(DeliveryPartner partner) {
+        partnerQueue.offer(partner);
+    }
+
     @Override
     public synchronized boolean assign(DeliveryTask task) {
+        return assignPartner() != null;
+    }
+
+    /** Takes the available partner with the lowest id. Returns null when nobody is free. */
+    public synchronized DeliveryPartner assignPartner() {
 
         DeliveryPartner partner = partnerQueue.poll();
 
-        if (partner == null) {
-            return false;
+        if (partner != null) {
+            partner.setAvailable(false);
         }
 
-        partner.setAvailable(false);
-        return true;
+        return partner;
     }
 
-    public int availableCount() {
+    /** Makes the partner available again after the delivery. */
+    public synchronized void release(DeliveryPartner partner) {
+
+        if (partner == null) {
+            return;
+        }
+
+        partner.setAvailable(true);
+        partnerQueue.offer(partner);
+    }
+
+    public synchronized int availableCount() {
         return partnerQueue.size();
     }
 }

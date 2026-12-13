@@ -46,6 +46,16 @@ public class OrderService implements Searchable<GroceryOrder>, Printable {
         }
     }
 
+    /** Atomic status change: succeeds only if the order is still in the 'from' status. */
+    public boolean advanceStatus(int id, String from, String to) throws OrderException {
+
+        try {
+            return dao.updateStatusIfCurrent(id, from, to);
+        } catch (SQLException e) {
+            throw new OrderException(e.getMessage());
+        }
+    }
+
     @Override
     public GroceryOrder searchById(int id) {
 
